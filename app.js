@@ -293,7 +293,11 @@
     const validEntries = getValidEntries();
     const outputChars = state.generatedOutput.length;
     const tokenEstimate = Math.ceil(outputChars / 4);
-    elements.statusCounts.textContent = `Dateien: ${validEntries.length} | Gesamtzeichen: ${outputChars} | Tokens (ca.): ${tokenEstimate}`;
+    elements.statusCounts.innerHTML = `
+      <div class="stat">Dateien: <span>${validEntries.length}</span></div>
+      <div class="stat">Gesamtzeichen: <span>${outputChars}</span></div>
+      <div class="stat">Tokens (ca.): <span>${tokenEstimate}</span></div>
+    `;
 
     const hasValid = validEntries.length > 0;
     const hasOutput = state.generatedOutput.length > 0;
@@ -305,7 +309,7 @@
 
   function renderFileTable() {
     if (state.entries.length === 0) {
-      elements.fileTableBody.innerHTML = '<tr><td colspan="4" class="empty-row">Noch keine Dateien hinzugefügt.</td></tr>';
+      elements.fileTableBody.innerHTML = '<tr><td colspan="4" class="empty-row" style="color: var(--text-muted);">Noch keine Dateien hinzugefügt.</td></tr>';
       return;
     }
 
@@ -317,7 +321,7 @@
         `<td>${escapeHtml(entry.name)}</td>`,
         `<td>${entry.size}</td>`,
         `<td>${escapeHtml(entry.modifiedISO)}</td>`,
-        `<td class="${statusClass}">${escapeHtml(entry.statusLabel || "OK")}${escapeHtml(warningText)}</td>`,
+        `<td><span class="status-badge ${statusClass}">${escapeHtml(entry.statusLabel || "OK")}${escapeHtml(warningText)}</span></td>`,
         "</tr>"
       ].join("");
     });
@@ -334,14 +338,14 @@
   }
 
   function showAlert(type, message) {
-    elements.alertBand.classList.remove("hidden", "success", "warn", "error");
-    elements.alertBand.classList.add(type);
+    elements.alertBand.classList.remove("hidden", "alert-success", "alert-warn", "alert-error");
+    elements.alertBand.classList.add(`alert-${type}`);
     elements.alertBand.textContent = message;
   }
 
   function clearAlert() {
     elements.alertBand.classList.add("hidden");
-    elements.alertBand.classList.remove("success", "warn", "error");
+    elements.alertBand.classList.remove("alert-success", "alert-warn", "alert-error");
     elements.alertBand.textContent = "";
   }
 

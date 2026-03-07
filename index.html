@@ -1,80 +1,154 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Markdown Combiner (Atomic Content)</title>
+  <title>MergeDESK (Atomic Content)</title>
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-  <main class="app-shell">
-    <header class="app-header">
-      <h1>Markdown Combiner (Atomic Content)</h1>
-      <p class="subtitle">Mehrere Markdown-Dateien lokal im Browser zu einer LLM-freundlichen Datei kombinieren.</p>
+  <div class="page">
+    <!-- HEADER -->
+    <header>
+      <div class="header-inner">
+        <div class="logo">
+          Merge<span style="color:var(--sky)">DESK</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <!-- Theme Toggle -->
+          <div class="theme-toggle" onclick="toggleTheme()" title="Theme wechseln">
+            <span class="theme-label" id="themeLabel">Hell</span>
+            <div class="toggle-track" id="toggleTrack">
+              <div class="toggle-thumb" id="toggleThumb">☀️</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </header>
 
-    <section id="alertBand" class="alert-band hidden" role="status" aria-live="polite"></section>
-
-    <section class="panel uploader-panel">
-      <div
-        id="dropZone"
-        class="drop-zone"
-        role="button"
-        tabindex="0"
-        aria-label="Markdown-Dateien per Drag und Drop hinzufügen oder Dateiauswahl öffnen"
-      >
-        <p class="drop-title">Markdown-Dateien hier ablegen</p>
-        <p class="drop-subtitle">Unterstützt: <code>.md</code>, <code>.markdown</code></p>
+    <main>
+      <!-- HERO -->
+      <div class="hero">
+        <div class="logo" style="justify-content: center; margin-bottom: 8px;">
+          Merge<span style="color:var(--sky)">DESK</span>
+        </div>
+        <div class="hero-label">Markdown Combiner</div>
+        <h1>Markdown-Dateien<br><span>zusammenführen</span></h1>
+        <p>Mehrere Markdown-Dateien im Browser zu einer Datei kombinieren.</p>
       </div>
 
-      <div class="toolbar">
-        <input id="fileInput" class="visually-hidden" type="file" multiple accept=".md,.markdown">
-        <button id="pickFilesBtn" class="btn btn-primary" type="button">Dateien wählen</button>
-        <button id="generateBtn" class="btn btn-secondary" type="button" disabled>Generieren</button>
-        <button id="copyBtn" class="btn btn-secondary" type="button" disabled>Kopieren</button>
-        <button id="downloadBtn" class="btn btn-secondary" type="button" disabled>Download .md</button>
-        <button id="resetBtn" class="btn btn-outline" type="button">Zurücksetzen</button>
+      <!-- ALERTS -->
+      <div id="alertBand" class="alert hidden" role="status" aria-live="polite" style="margin-bottom: 24px;"></div>
+
+      <!-- CARD 1: UPLOAD -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-icon">🗂️</div>
+          </div>
+          <div class="badge">Lokal</div>
+        </div>
+        <h2>Dateien hochladen</h2>
+        <p>Verwende Drag &amp; Drop oder wähle Dateien aus.</p>
+
+        <div id="dropZone" class="dropzone" role="button" tabindex="0"
+          aria-label="Markdown-Dateien per Drag und Drop hinzufügen oder Dateiauswahl öffnen" style="margin-top:20px;">
+          <div class="dropzone-icon">📄</div>
+          <h3>Markdown-Dateien ablegen</h3>
+          <p>Unterstützt: <code>.md</code>, <code>.markdown</code> · Drag &amp; Drop oder</p>
+          <div class="btn-row" style="justify-content:center; margin-top:14px;">
+            <input id="fileInput" class="visually-hidden" type="file" multiple accept=".md,.markdown">
+            <button id="pickFilesBtn" class="btn btn-primary" type="button">Dateien wählen</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:20px;">
+          <table aria-label="Dateiliste">
+            <thead>
+              <tr>
+                <th>Dateiname</th>
+                <th>Größe (Bytes)</th>
+                <th>Last Modified</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="fileTableBody">
+              <tr>
+                <td colspan="4" class="empty-row" style="color: var(--text-muted);">Noch keine Dateien hinzugefügt.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div id="statusCounts" class="stats">
+            Dateien: 0 | Gesamtzeichen: 0 | Tokens (ca.): 0
+          </div>
+          <div id="loadingIndicator" class="loading hidden" aria-live="polite"
+            style="margin-top: 10px; font-weight: bold; color: var(--sky);">Verarbeitung...</div>
+        </div>
+
+        <div class="btn-row" style="margin-top:20px;">
+          <button id="generateBtn" class="btn btn-primary" type="button" disabled>⚡ Generieren</button>
+          <button id="copyBtn" class="btn btn-secondary" type="button" disabled>📋 Kopieren</button>
+          <button id="downloadBtn" class="btn btn-secondary" type="button" disabled>⬇ Download .md</button>
+          <button id="resetBtn" class="btn btn-ghost" type="button">↺ Zurücksetzen</button>
+        </div>
       </div>
-    </section>
 
-    <section class="panel">
-      <h2>Dateiliste</h2>
-      <div class="table-wrap">
-        <table class="file-table" aria-label="Dateiliste">
-          <thead>
-            <tr>
-              <th>Dateiname</th>
-              <th>Größe (Bytes)</th>
-              <th>Last Modified</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="fileTableBody">
-            <tr>
-              <td colspan="4" class="empty-row">Noch keine Dateien hinzugefügt.</td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- CARD 2: OUTPUT -->
+      <div class="card" style="display:flex; flex-direction:column; margin-top: 24px;">
+        <div class="card-icon">📤</div>
+        <h2>Output</h2>
+        <p style="margin-bottom: 16px;">Hier erscheint nach dem Generieren die kombinierte Markdown-Datei.</p>
+        <textarea id="output" class="output-area" readonly spellcheck="false"
+          placeholder="Generierter Text..."></textarea>
       </div>
-    </section>
 
-    <section class="panel">
-      <h2>Output</h2>
-      <textarea
-        id="output"
-        class="output"
-        readonly
-        spellcheck="false"
-        placeholder="Hier erscheint nach dem Generieren die kombinierte Markdown-Datei."
-      ></textarea>
-    </section>
+    </main>
 
-    <footer class="status-line">
-      <span id="statusCounts">Dateien: 0 | Gesamtzeichen: 0 | Tokens (ca.): 0</span>
-      <span id="loadingIndicator" class="loading hidden" aria-live="polite">Verarbeitung...</span>
+    <footer>
+      <div style="margin-bottom: 8px;">
+        <a href="https://www.wissen-und-werkzeug.de">wissen-und-werkzeug.de</a> · Werkzeuge für den
+        Arbeitsalltag
+      </div>
+      <div>
+        <a href="https://wissen-und-werkzeug.de/impressum/">Impressum</a> ·
+        <a href="https://datenschutz.wissen-und-werkzeug.de/">Datenschutz</a>
+      </div>
     </footer>
-  </main>
+  </div>
 
   <script src="app.js"></script>
+  <script>
+    let isDark = true;
+
+    function toggleTheme() {
+      isDark = !isDark;
+      const html = document.documentElement;
+      const track = document.getElementById('toggleTrack');
+      const thumb = document.getElementById('toggleThumb');
+      const label = document.getElementById('themeLabel');
+
+      if (isDark) {
+        html.setAttribute('data-theme', 'dark');
+        track.classList.add('active');
+        thumb.textContent = '🌙';
+        label.textContent = 'Hell';
+      } else {
+        html.setAttribute('data-theme', 'light');
+        track.classList.remove('active');
+        thumb.textContent = '☀️';
+        label.textContent = 'Dunkel';
+      }
+    }
+
+    // init state
+    document.getElementById('toggleTrack').classList.add('active');
+    document.getElementById('toggleThumb').textContent = '🌙';
+  </script>
 </body>
+
 </html>
